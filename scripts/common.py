@@ -1,10 +1,10 @@
-"""Paths and Modos coordinates shared by the scripts."""
+"""Paths, Modos coordinates and small helpers shared by the scripts."""
 from pathlib import Path
 
 import cadquery as cq
 
 ROOT = Path(__file__).resolve().parent.parent
-REF, CAD = ROOT / "reference/modos", ROOT / "cad"
+REF, PRINTS, CAD = ROOT / "reference/modos", ROOT / "prints", ROOT / "cad"
 
 CX, CY = 3.7, 1.425                     # panel centre in Modos CAD coordinates
 
@@ -20,3 +20,14 @@ M3 = [(-132.2, -109.2), (-42.2, -109.2), (49.6, -109.2), (139.6, -109.2), (-143.
 
 def load(name):
     return cq.importers.importStep(str(REF / f"{name}.stp")).val()
+
+
+def box(x0, x1, y0, y1, z0, z1):
+    return cq.Workplane("XY").box(x1 - x0, y1 - y0, z1 - z0, centered=False).translate((x0, y0, z0)).val()
+
+
+def save_stl(shape, name):
+    b = shape.BoundingBox()
+    cq.exporters.export(shape, str(PRINTS / f"{name}.stl"), tolerance=0.02, angularTolerance=0.1)
+    ok = shape.isValid() and len(shape.Solids()) == 1
+    print(f"{name}: {b.xlen:.1f} x {b.ylen:.1f} mm, {shape.Volume():.0f} mm3, {'ok' if ok else 'BROKEN'}")
