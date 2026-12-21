@@ -19,6 +19,7 @@ def split(frame, clearance=CLEARANCE):
 
 if __name__ == "__main__":
     left, right = split(load("Frame1"))
-    save_stl(left, "frame_A_left")
-    save_stl(right, "frame_B_right")
-    save_stl(load("Button1"), "buttons_print_1", axis=(0, 1, 0), turn=90)
+    # screen side on the bed
+    save_stl(left, "frame_left", turn=180)
+    save_stl(right, "frame_right", turn=180)
+    save_stl(load("Button1"), "buttons", axis=(0, 1, 0), turn=90)
