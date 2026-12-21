@@ -7,6 +7,7 @@ ROOT = Path(__file__).resolve().parent.parent
 REF, PRINTS, CAD = ROOT / "reference/modos", ROOT / "prints", ROOT / "cad"
 
 CX, CY = 3.7, 1.425                     # panel centre in Modos CAD coordinates
+REAR, OUTER, RIM_IN = -4.0, -8.0, -6.0  # display rear face, plate outer face, plate rim inner face
 
 # all 15 M4 inserts in the display
 M4 = [(-120.2, -86.4), (3.7, -86.4), (127.6, -86.4), (-120.2, -28.4), (-33.8, -28.4),
@@ -35,6 +36,6 @@ def save_stl(shape, name, axis=(1, 0, 0), turn=0):
     s = shape.rotate(cq.Vector(), cq.Vector(*axis), turn) if turn else shape
     b = s.BoundingBox()
     s = s.translate(cq.Vector(-(b.xmin + b.xmax) / 2, -(b.ymin + b.ymax) / 2, -b.zmin))
-    cq.exporters.export(s, str(PRINTS / f"{name}.stl"), tolerance=0.02, angularTolerance=0.1)
+    cq.exporters.export(s, str(PRINTS / f"{name}.stl"), tolerance=0.01, angularTolerance=0.08)
     ok = s.isValid() and len(s.Solids()) == 1
     print(f"{name}: {b.xlen:.1f} x {b.ylen:.1f} mm, {'ok' if ok else 'BROKEN'}")
