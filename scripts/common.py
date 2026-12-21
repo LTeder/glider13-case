@@ -26,8 +26,15 @@ def box(x0, x1, y0, y1, z0, z1):
     return cq.Workplane("XY").box(x1 - x0, y1 - y0, z1 - z0, centered=False).translate((x0, y0, z0)).val()
 
 
-def save_stl(shape, name):
-    b = shape.BoundingBox()
-    cq.exporters.export(shape, str(PRINTS / f"{name}.stl"), tolerance=0.02, angularTolerance=0.1)
-    ok = shape.isValid() and len(shape.Solids()) == 1
-    print(f"{name}: {b.xlen:.1f} x {b.ylen:.1f} mm, {shape.Volume():.0f} mm3, {'ok' if ok else 'BROKEN'}")
+def cyl(p, d, z0, z1):
+    return cq.Workplane("XY").circle(d / 2).extrude(z1 - z0).translate((p[0], p[1], z0)).val()
+
+
+def save_stl(shape, name, axis=(1, 0, 0), turn=0):
+    """Rotate for printing, centre on the bed, export."""
+    s = shape.rotate(cq.Vector(), cq.Vector(*axis), turn) if turn else shape
+    b = s.BoundingBox()
+    s = s.translate(cq.Vector(-(b.xmin + b.xmax) / 2, -(b.ymin + b.ymax) / 2, -b.zmin))
+    cq.exporters.export(s, str(PRINTS / f"{name}.stl"), tolerance=0.02, angularTolerance=0.1)
+    ok = s.isValid() and len(s.Solids()) == 1
+    print(f"{name}: {b.xlen:.1f} x {b.ylen:.1f} mm, {'ok' if ok else 'BROKEN'}")

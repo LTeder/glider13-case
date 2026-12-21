@@ -1,4 +1,4 @@
-"""Modos frame split in two with a half-lap joint."""
+"""Modos frame split in two with a half-lap joint, plus the button strip."""
 from common import box, load, save_stl
 
 SEAM_X = 3.7
@@ -21,3 +21,4 @@ if __name__ == "__main__":
     left, right = split(load("Frame1"))
     save_stl(left, "frame_A_left")
     save_stl(right, "frame_B_right")
+    save_stl(load("Button1"), "buttons_print_1", axis=(0, 1, 0), turn=90)
